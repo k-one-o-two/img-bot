@@ -11,7 +11,10 @@ export const settings = {
   apiId: process.env.API_ID,
   apiHash: process.env.API_HASH,
   uri: process.env.URI,
-
+  contest: {
+    accept: process.env.CONTEST_ACCEPT === "true",
+    vote: process.env.CONTEST_VOTE === "true",
+  },
   interval: 1000 * 60 * 10,
   // interval: 1000 * 60 * 30,
 };

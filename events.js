@@ -41,7 +41,7 @@ export const setupBotEvents = (bot) => {
 
       await utils.addWatermark(
         entry.filename,
-        `by ${entry.userName} votes: ${entry.votes}`,
+        `by ${entry.userName}`,
         avatarFileName,
         {
           replace: true,
@@ -50,19 +50,23 @@ export const setupBotEvents = (bot) => {
         },
       );
 
-      //filename  "./contest/file_197668719_photos_file_94.jpg"
       const buffer = fs.readFileSync(
         entry.filename.replace("/contest/", "/contest_result/"),
       );
 
       await bot.sendPhoto(chatId, buffer, {
-        caption: (index + 1).toString(),
+        caption: (index + 1).toString() + `votes: ${entry.votes}`,
       });
     }
   });
 
   bot.onText(/^vote$/i, async (msg) => {
     const chatId = msg.chat.id;
+
+    if (!settings.contest.vote) {
+      await bot.sendMessage(chatId, "There is no active voting right now.");
+      return;
+    }
 
     const contestEntries = await contest.getContestList();
 
@@ -78,25 +82,11 @@ export const setupBotEvents = (bot) => {
       });
     }
 
-    // Source - https://stackoverflow.com/a/64777515
-    // Posted by nkitku, modified by community. See post 'Timeline' for change history
-    // Retrieved 2026-01-03, License - CC BY-SA 4.0
-
     const chunk = (a, n) =>
       [...Array(Math.ceil(a.length / n))].map((_, i) =>
         a.slice(n * i, n + n * i),
       );
 
-    // await Promise.all(
-    //   contestEntries.map(async (entry, index) => {
-    //     const buffer = fs.readFileSync(entry.filename);
-    //     voteOptions.push({ text: index + 1, callback_data: index + 1 });
-
-    //     return bot.sendPhoto(chatId, buffer, {
-    //       caption: (index + 1).toString(),
-    //     });
-    //   }),
-    // );
     console.log("Vote options:", voteOptions);
 
     const newMessage = await bot.sendMessage(msg.chat.id, "Cast your vote!");
@@ -162,48 +152,49 @@ export const setupBotEvents = (bot) => {
     const chatId = msg.chat.id;
     const name = msg.from.first_name || msg.from.username;
 
-    if (msg.caption === CONTEST_TAG) {
-      bot.sendMessage(
+    if (msg.caption === CONTEST_TAG && settings.contest.accept) {
+      if (settings.contest.vote) {
+        bot.sendMessage(
+          chatId,
+          `Sorry, this contest is in the voting stage already. You can't add more photos.`,
+        );
+
+        return;
+      }
+
+      // contest branch
+      const photoId = await contest.addPhoto(
+        filename,
         chatId,
-        `Sorry, this contest is in the voting stage already. You can't add more photos.`,
+        msg.from.username,
+        msg.from.first_name,
       );
 
-      return;
+      if (!photoId) {
+        bot.sendMessage(
+          chatId,
+          `You can't add more than one photo to the current contest, sorry.`,
+        );
 
-      // // contest branch
-      // const photoId = await contest.addPhoto(
-      //   filename,
-      //   chatId,
-      //   msg.from.username,
-      //   msg.from.first_name,
-      // );
+        // TODO: remove file here
+        utils.deleteFile(filename);
+        return;
+      }
 
-      // if (!photoId) {
-      //   bot.sendMessage(
-      //     chatId,
-      //     `You can't add more than one photo to the current contest, sorry.`,
-      //   );
+      bot.sendMessage(
+        settings.adminGroup,
+        `User ${name} has added photo to the contest (${photoId})`,
+      );
 
-      //   // TODO: remove file here
-      //   utils.deleteFile(filename);
-      //   return;
-      // }
-
-      // bot.sendMessage(
-      //   settings.adminGroup,
-      //   `User ${name} has added photo to the contest (${photoId})`,
-      // );
-
-      // bot.sendMessage(
-      //   chatId,
-      //   `The photo has been added to the contest list, good luck!`,
-      //   {
-      //     reply_to_message_id: msg.message_id,
-      //   },
-      // );
+      bot.sendMessage(
+        chatId,
+        `The photo has been added to the contest list, good luck!`,
+        {
+          reply_to_message_id: msg.message_id,
+        },
+      );
     } else {
       // main branch
-
       const avatar = await bot.getUserProfilePhotos(msg.from.id, { limit: 1 });
       let avatarFileName = null;
 
