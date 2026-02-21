@@ -236,7 +236,7 @@ const makePostcard = async () => {
 
   const isVertical = height > width;
 
-  const stamp = await Jimp.read(`stamps/${randomIntFromInterval(1, 5)}.png`);
+  const stamp = await Jimp.read(`stamps/${randomIntFromInterval(1, 6)}.png`);
 
   if (isVertical) {
     stamp.resize({ w: width / 5 });
