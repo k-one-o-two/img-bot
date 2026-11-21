@@ -89,7 +89,7 @@ out
 
 # Nuxt.js build / generate output
 .nuxt
-dist
+#dist
 
 # Gatsby files
 .cache/
@@ -137,7 +137,6 @@ migrate.js
 webp.ts
 orcl
 orcl.pub
-mydb/
 my_sessions/
 
 output_0.jpg
@@ -163,6 +162,7 @@ my_session/
 
 output/
 square/
+channel_dump/
 
 dc
 diploi
