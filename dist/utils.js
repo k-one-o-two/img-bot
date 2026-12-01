@@ -341,7 +341,13 @@ const makePostcard = async () => {
             color: 0xffffffff,
         });
         image.composite(borderH, 0, 0);
-        image.composite(borderH, 0, height - border);
+        // bottom border covers the watermark strip (author name + palette)
+        const borderB = new Jimp({
+            width,
+            height: border * 4,
+            color: 0xffffffff,
+        });
+        image.composite(borderB, 0, height - border * 4);
         const borderR = new Jimp({
             width: border,
             height,
@@ -427,6 +433,9 @@ const downloadPhoto = async (photo, client, name) => {
         console.error("Error downloading photo:", error, file);
     }
 };
+// caption of a previously posted best-of-month photo (see get_best_of_month);
+// excluded from both monthly and weekly picks
+const PREV_TOP_CAPTION_RE = /Top photo of \D+ \d{4} with \d+ likes/;
 const getBestOfCurrentMonth = async (client) => {
     const req = {
         peer: settings.photoChannel,
@@ -461,6 +470,7 @@ const getBestOfCurrentMonth = async (client) => {
         .filter((message) => {
         return (!!message &&
             !!message.date &&
+            !PREV_TOP_CAPTION_RE.test(message.title ?? "") &&
             new Date(message.date * 1000) >= new Date(startOfPrevMonth) &&
             new Date(message.date * 1000) < new Date(startOfCurMonth));
     })
@@ -505,6 +515,7 @@ const getBestOfCurrentWeek = async (client) => {
         .filter((message) => {
         return (message &&
             message.date &&
+            !PREV_TOP_CAPTION_RE.test(message.title ?? "") &&
             new Date(message.date * 1000) >= new Date(startOfWeekDate));
     })
         .sort((mA, mB) => mB.reactionsCnt - mA.reactionsCnt);

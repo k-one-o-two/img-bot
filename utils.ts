@@ -524,7 +524,14 @@ const makePostcard = async (): Promise<void> => {
       color: 0xffffffff,
     }) as JimpInstance;
     image.composite(borderH, 0, 0);
-    image.composite(borderH, 0, height - border);
+
+    // bottom border covers the watermark strip (author name + palette)
+    const borderB = new Jimp({
+      width,
+      height: border * 4,
+      color: 0xffffffff,
+    }) as JimpInstance;
+    image.composite(borderB, 0, height - border * 4);
 
     const borderR = new Jimp({
       width: border,
@@ -660,6 +667,10 @@ interface MappedMessage {
   reactionsCnt: number;
 }
 
+// caption of a previously posted best-of-month photo (see get_best_of_month);
+// excluded from both monthly and weekly picks
+const PREV_TOP_CAPTION_RE = /Top photo of \D+ \d{4} with \d+ likes/;
+
 const getBestOfCurrentMonth = async (
   client: TelegramClient,
 ): Promise<MappedMessage> => {
@@ -706,6 +717,7 @@ const getBestOfCurrentMonth = async (
       return (
         !!message &&
         !!message.date &&
+        !PREV_TOP_CAPTION_RE.test(message.title ?? "") &&
         new Date(message.date * 1000) >= new Date(startOfPrevMonth) &&
         new Date(message.date * 1000) < new Date(startOfCurMonth)
       );
@@ -767,6 +779,7 @@ const getBestOfCurrentWeek = async (
       return (
         message &&
         message.date &&
+        !PREV_TOP_CAPTION_RE.test(message.title ?? "") &&
         new Date(message.date * 1000) >= new Date(startOfWeekDate)
       );
     })
