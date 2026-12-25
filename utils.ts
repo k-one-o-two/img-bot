@@ -37,6 +37,7 @@ interface DownloadFileOptions {
 interface AddWatermarkOptions {
   replace?: boolean;
   contestTarget?: boolean;
+  noPalette?: boolean;
 }
 
 interface FileInfoResponse {
@@ -129,11 +130,13 @@ const addWatermark = async (
   const border = 80;
   const { width, height } = image.bitmap;
 
-  const palette = await extractPalette(image);
+  const palette = options?.noPalette ? [] : await extractPalette(image);
 
   const isDarkImage = isDark(image);
 
-  const color = isDarkImage ? 0x00000000 : 0xffffffff;
+  // RGBA: alpha must be ff, otherwise the replace border is transparent
+  // and the old caption shows through
+  const color = isDarkImage ? 0x000000ff : 0xffffffff;
 
   const target = new Jimp({
     width,

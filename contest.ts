@@ -1,5 +1,6 @@
 import { getCollections } from "./db.js";
 import { utils } from "./utils.js";
+import { settings } from "./settings.js";
 
 const addPhoto = async (
   filename: string,
@@ -18,7 +19,7 @@ const addPhoto = async (
   const currentLength = await collections.contest.countDocuments({});
   await utils.addWatermark(
     filename,
-    `Best of 2025 contest: ${currentLength + 1}`,
+    `Best of ${settings.contestYear} contest: ${currentLength + 1}`,
     undefined,
     {
       noPalette: true,

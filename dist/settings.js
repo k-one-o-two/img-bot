@@ -10,6 +10,9 @@ export const settings = {
     apiId: process.env.API_ID,
     apiHash: process.env.API_HASH,
     uri: process.env.URI,
+    // year shown in contest captions ("Best of <year> contest"); voting may
+    // happen the following year, so this is set explicitly
+    contestYear: process.env.CONTEST_YEAR || new Date().getFullYear().toString(),
     interval: 1000 * 60 * 10,
     // interval: 1000 * 60 * 30,
 };

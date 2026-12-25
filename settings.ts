@@ -12,6 +12,7 @@ export interface Settings {
   apiHash: string;
   uri: string;
   interval: number;
+  contestYear: string;
 }
 
 export const settings: Settings = {
@@ -24,6 +25,10 @@ export const settings: Settings = {
   apiId: process.env.API_ID as string,
   apiHash: process.env.API_HASH as string,
   uri: process.env.URI as string,
+  // year shown in contest captions ("Best of <year> contest"); voting may
+  // happen the following year, so this is set explicitly
+  contestYear:
+    process.env.CONTEST_YEAR || new Date().getFullYear().toString(),
 
   interval: 1000 * 60 * 10,
   // interval: 1000 * 60 * 30,

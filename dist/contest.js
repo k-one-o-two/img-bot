@@ -1,5 +1,6 @@
 import { getCollections } from "./db.js";
 import { utils } from "./utils.js";
+import { settings } from "./settings.js";
 const addPhoto = async (filename, userId, userName, displayName) => {
     const collections = await getCollections();
     const existingRecord = await collections.contest.findOne({ userId });
@@ -9,7 +10,9 @@ const addPhoto = async (filename, userId, userName, displayName) => {
     }
     // count to add to watermark
     const currentLength = await collections.contest.countDocuments({});
-    await utils.addWatermark(filename, `Best of 2025 contest: ${currentLength + 1}`);
+    await utils.addWatermark(filename, `Best of ${settings.contestYear} contest: ${currentLength + 1}`, undefined, {
+        noPalette: true,
+    });
     await collections.contest.insertOne({
         userId,
         userName,
