@@ -11,6 +11,7 @@
  */
 import fs from "fs";
 import path from "path";
+import { init } from "./db.js";
 import { contest } from "./contest.js";
 import { utils } from "./utils.js";
 import { settings } from "./settings.js";
@@ -20,6 +21,7 @@ const main = async () => {
         console.error("CONTEST_YEAR is not set in .env, aborting");
         process.exit(1);
     }
+    await init();
     const entries = await contest.getContestList();
     console.log(`Re-captioning ${entries.length} entries with year ${settings.contestYear}`);
     let done = 0;
