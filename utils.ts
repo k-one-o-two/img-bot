@@ -875,13 +875,23 @@ const middle = (colorA: Color, colorB: Color): Color => {
   };
 };
 
+// Palette is computed on a downscaled copy: building one [r,g,b] array per
+// pixel of a full-size photo takes hundreds of MB and gets the bot OOM-killed
+// on the server (e.g. contest_stat over several entries).
+const PALETTE_SAMPLE_WIDTH = 200;
+
 const extractPalette = async (image: JimpInstance): Promise<number[][]> => {
+  const sample =
+    image.bitmap.width > PALETTE_SAMPLE_WIDTH
+      ? (image.clone().resize({ w: PALETTE_SAMPLE_WIDTH }) as JimpInstance)
+      : image;
+
   const pixelArray = [];
-  image.scan((_x: number, _y: number, idx: number) => {
+  sample.scan((_x: number, _y: number, idx: number) => {
     pixelArray.push([
-      image.bitmap.data[idx],
-      image.bitmap.data[idx + 1],
-      image.bitmap.data[idx + 2],
+      sample.bitmap.data[idx],
+      sample.bitmap.data[idx + 1],
+      sample.bitmap.data[idx + 2],
     ]);
   });
   const maximumColorCount = 10;

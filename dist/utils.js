@@ -584,13 +584,20 @@ const middle = (colorA, colorB) => {
         blue: Math.round((colorA.blue + colorB.blue) / 2),
     };
 };
+// Palette is computed on a downscaled copy: building one [r,g,b] array per
+// pixel of a full-size photo takes hundreds of MB and gets the bot OOM-killed
+// on the server (e.g. contest_stat over several entries).
+const PALETTE_SAMPLE_WIDTH = 200;
 const extractPalette = async (image) => {
+    const sample = image.bitmap.width > PALETTE_SAMPLE_WIDTH
+        ? image.clone().resize({ w: PALETTE_SAMPLE_WIDTH })
+        : image;
     const pixelArray = [];
-    image.scan((_x, _y, idx) => {
+    sample.scan((_x, _y, idx) => {
         pixelArray.push([
-            image.bitmap.data[idx],
-            image.bitmap.data[idx + 1],
-            image.bitmap.data[idx + 2],
+            sample.bitmap.data[idx],
+            sample.bitmap.data[idx + 1],
+            sample.bitmap.data[idx + 2],
         ]);
     });
     const maximumColorCount = 10;

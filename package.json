@@ -5,7 +5,7 @@
   "description": "",
   "main": "dist/app.js",
   "scripts": {
-    "start": "node dist/app.js",
+    "start": "node --expose-gc dist/app.js",
     "dev": "tsx watch app.ts",
     "build": "tsc",
     "typecheck": "tsc --noEmit",

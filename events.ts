@@ -89,6 +89,11 @@ export const setupBotEvents = (bot: Bot): void => {
         photo: utils.bufferAsInputFile(buffer, `${entry.userId}.jpg`),
         caption: (index + 1).toString(),
       });
+
+      // each entry decodes/encodes a full-size image (hundreds of MB);
+      // collect before the next one so usage doesn't stack up and get the
+      // process OOM-killed. Only available with `node --expose-gc`.
+      globalThis.gc?.();
     }
   });
 
